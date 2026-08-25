@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>持仓监控</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #101a2f;
+      --panel-2: #152341;
+      --grid: #243552;
+      --text: #d7e3f4;
+      --muted: #7f94b3;
+      --up: #ff4d4f;
+      --down: #20c997;
+      --accent-1: #ffd166;
+      --accent-2: #ff9f43;
+      --name: #9ec5ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: "DIN Alternate", "Bahnschrift", "Segoe UI", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(1200px 700px at 10% -5%, #1e2b4b 0%, transparent 55%),
+        radial-gradient(1000px 600px at 120% 10%, #17365e 0%, transparent 60%),
+        linear-gradient(145deg, #070d18 0%, #0b1220 40%, #0f1a30 100%);
+      min-height: 100vh;
+      padding: 24px;
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+      padding-top: max(24px, env(safe-area-inset-top));
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+
+    .board {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(20, 35, 64, 0.92), rgba(12, 22, 41, 0.96));
+      border: 1px solid #24324b;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid #233656;
+      background: linear-gradient(180deg, rgba(17, 31, 58, 0.96), rgba(14, 26, 49, 0.9));
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      background: #0d1730;
+      color: #cfe1ff;
+      border: 1px solid #2a4167;
+      border-radius: 10px;
+      height: 40px;
+      padding: 0 14px;
+      outline: none;
+      font-size: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-wrap input:focus {
+      border-color: #5e9cff;
+      box-shadow: 0 0 0 3px rgba(94, 156, 255, 0.16);
+    }
+
+    .count-badge {
+      flex-shrink: 0;
+      color: #fff7dd;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      border: 1px solid #705420;
+      border-radius: 999px;
+      padding: 7px 14px;
+      background: linear-gradient(180deg, #8a6723, #5f4315);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      height: 36px;
+      border: 1px solid #2b7e55;
+      border-radius: 10px;
+      color: #dcffe8;
+      background: linear-gradient(180deg, #1f8f60, #146a46);
+      padding: 0 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .action-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .action-btn:active {
+      transform: translateY(1px);
+    }
+
+    .action-btn.secondary {
+      border-color: #33598f;
+      color: #ddebff;
+      background: linear-gradient(180deg, #2f5f9a, #244a78);
+    }
+
+    .mode-note {
+      padding: 8px 16px;
+      border-bottom: 1px solid #223251;
+      color: #c9dbf7;
+      font-size: 12px;
+      background: rgba(18, 32, 59, 0.7);
+    }
+
+    .mode-note strong {
+      color: #ffe08a;
+      font-weight: 700;
+    }
+
+    .mode-note .ok {
+      color: #62d69f;
+    }
+
+    .mode-note .warn {
+      color: #ffd166;
+    }
+
+    .add-panel {
+      padding: 12px 16px;
+      border-bottom: 1px solid #223251;
+      background: rgba(13, 24, 46, 0.86);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(100px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .form-item label {
+      display: block;
+      color: #9ab0d3;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .form-item input {
+      width: 100%;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #2a4167;
+      background: #0d1730;
+      color: #d3e4ff;
+      padding: 0 10px;
+      outline: none;
+      font-size: 13px;
+    }
+
+    .form-item input:focus {
+      border-color: #5e9cff;
+      box-shadow: 0 0 0 2px rgba(94, 156, 255, 0.15);
+    }
+
+    .form-item input[readonly] {
+      color: #8fb0dc;
+      background: #0b1427;
+      cursor: default;
+    }
+
+    .add-submit {
+      height: 34px;
+      border: 1px solid #705420;
+      border-radius: 8px;
+      color: #fff7dd;
+      background: linear-gradient(180deg, #8a6723, #5f4315);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .edit-price-input {
+      width: 88px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid #2c446b;
+      background: #0f1a33;
+      color: #e6f0ff;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .edit-price-input:focus {
+      border-color: #6ea6ff;
+      box-shadow: 0 0 0 2px rgba(110, 166, 255, 0.18);
+    }
+
+    .table-wrap {
+      max-height: 540px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      border-right: 1px solid var(--grid);
+      border-bottom: 1px solid var(--grid);
+      padding: 10px 8px;
+      text-align: center;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: none;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-weight: 700;
+      color: #f0f6ff;
+      background: linear-gradient(180deg, #1c3058, #182a4d);
+      letter-spacing: 0.6px;
+    }
+
+    tbody tr {
+      background: rgba(12, 22, 42, 0.75);
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(16, 28, 53, 0.75);
+    }
+
+    tbody tr:hover {
+      background: rgba(34, 59, 104, 0.45);
+    }
+
+    .name {
+      color: var(--name);
+      font-weight: 600;
+      text-align: left;
+      padding-left: 12px;
+    }
+
+    .name-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .name-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .del-btn {
+      border: 1px solid #7e2d3a;
+      border-radius: 6px;
+      color: #ffdce1;
+      background: linear-gradient(180deg, #993849, #6f2534);
+      font-size: 11px;
+      padding: 2px 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .code {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .price {
+      font-weight: 700;
+      color: #eef4ff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub.up {
+      color: var(--up);
+    }
+
+    .sub.down {
+      color: var(--down);
+    }
+
+    .arrow {
+      margin-right: 3px;
+      font-size: 12px;
+      vertical-align: 1px;
+    }
+
+    .up {
+      color: var(--up);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .down {
+      color: var(--down);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tp {
+      font-weight: 700;
+      color: #251700;
+      border-radius: 6px;
+      padding: 4px 6px;
+      display: inline-block;
+      min-width: 64px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tp1 {
+      background: linear-gradient(180deg, #ffe08a, #ffca55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .tp2 {
+      background: linear-gradient(180deg, #ffbb66, #ff9830);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .footer {
+      padding: 12px 16px 16px;
+      color: #8ea5c8;
+      font-size: 12px;
+      letter-spacing: 0.3px;
+      border-top: 1px solid #20314f;
+      background: rgba(11, 19, 35, 0.8);
+    }
+
+    .empty {
+      text-align: center;
+      color: #95abd0;
+      padding: 24px 0;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 10px;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toolbar-actions {
+        justify-content: space-between;
+      }
+
+      .action-btn {
+        padding: 0 10px;
+      }
+
+      .count-badge {
+        width: fit-content;
+        align-self: flex-end;
+      }
+
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+      }
+
+      .table-wrap {
+        max-height: 68vh;
+      }
+
+      th,
+      td {
+        font-size: 13px;
+        padding: 8px 6px;
+      }
+
+      .tp {
+        min-width: 58px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 0;
+      }
+
+      .board {
+        width: 100%;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        min-height: 100vh;
+      }
+
+      .toolbar,
+      .add-panel,
+      .mode-note,
+      .footer {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .toolbar-actions {
+        gap: 6px;
+      }
+
+      .action-btn,
+      .count-badge {
+        font-size: 12px;
+      }
+
+      .table-wrap {
+        max-height: calc(100vh - 180px);
+      }
+
+      table {
+        min-width: 860px;
+        font-size: 12px;
+      }
+
+      th,
+      td {
+        padding: 8px 6px;
+      }
+
+      .name {
+        padding-left: 8px;
+      }
+
+      .edit-price-input {
+        width: 72px;
+        font-size: 12px;
+      }
+
+      .tp {
+        min-width: 52px;
+        padding: 3px 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input id="searchInput" type="text" placeholder="搜索名称/代码" />
+      </div>
+      <div class="toolbar-actions">
+        <button class="action-btn secondary" id="refreshNowBtn" type="button">立即刷新</button>
+        <div class="count-badge" id="countBadge">66 支持仓</div>
+        <button class="action-btn" id="toggleAddBtn" type="button">新增持仓</button>
+      </div>
+    </div>
+
+    <div class="mode-note" id="modeNote">行情状态：<strong>初始化中</strong></div>
+
+    <div class="add-panel" id="addPanel" hidden>
+      <form id="addForm" class="form-grid">
+        <div class="form-item">
+          <label for="addName">名称</label>
+          <input id="addName" name="name" type="text" placeholder="可留空，自动按代码抓取" />
+        </div>
+        <div class="form-item">
+          <label for="addCode">代码</label>
+          <input id="addCode" name="code" type="text" placeholder="6位代码" pattern="[0-9]{6}" required />
+        </div>
+        <div class="form-item">
+          <label for="addLivePrice">现价</label>
+          <input id="addLivePrice" name="livePrice" type="text" placeholder="按代码自动抓取" readonly />
+        </div>
+        <div class="form-item">
+          <label for="addEntry">入场</label>
+          <input id="addEntry" name="entry" type="number" min="0.01" step="0.01" />
+        </div>
+        <div class="form-item">
+          <label for="addHeavy">重仓</label>
+          <input id="addHeavy" name="heavy" type="number" min="0.01" step="0.01" />
+        </div>
+        <button class="add-submit" type="submit">添加到持仓</button>
+      </form>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 14%;">名称</th>
+            <th style="width: 10%;">代码</th>
+            <th style="width: 10%;">价格</th>
+            <th style="width: 13%;">入场</th>
+            <th style="width: 13%;">重仓</th>
+            <th style="width: 10%;">今日</th>
+            <th style="width: 10%;">昨日</th>
+            <th style="width: 10%;">止盈1</th>
+            <th style="width: 10%;">止盈2</th>
+          </tr>
+        </thead>
+        <tbody id="positionBody"></tbody>
+      </table>
+    </div>
+
+    <div class="footer">交易时段自动刷新（09:25~11:30 / 13:00~15:00）</div>
+  </div>
+
+  <script>
+    const seedPositions = [
+      { name: "齐翔腾达", code: "002408", price: 0, entry: 5.5, heavy: 4.5, today: 0, yesterday: 0, tp1: 5.78, tp2: 6.16 },
+      { name: "振华新材", code: "688707", price: 0, entry: 13, heavy: 8, today: 0, yesterday: 0, tp1: 13.65, tp2: 14.56 },
+      { name: "天康生物", code: "002100", price: 0, entry: 7, heavy: 6, today: 0, yesterday: 0, tp1: 7.35, tp2: 7.84 },
+      { name: "海南橡胶", code: "601118", price: 0, entry: 6, heavy: 4.5, today: 0, yesterday: 0, tp1: 6.3, tp2: 6.72 },
+      { name: "钢研高纳", code: "300034", price: 0, entry: 20, heavy: 10, today: 0, yesterday: 0, tp1: 21, tp2: 22.4 },
+      { name: "国泰集团", code: "603977", price: 0, entry: 13, heavy: 11.5, today: 0, yesterday: 0, tp1: 13.65, tp2: 14.56 },
+      { name: "凯龙股份", code: "002783", price: 0, entry: 9, heavy: 7.5, today: 0, yesterday: 0, tp1: 9.45, tp2: 10.08 },
+      { name: "中钢国际", code: "000928", price: 0, entry: 6.75, heavy: 5.5, today: 0, yesterday: 0, tp1: 7.09, tp2: 7.56 },
+      { name: "安纳达", code: "002136", price: 0, entry: 12, heavy: 10, today: 0, yesterday: 0, tp1: 12.6, tp2: 13.44 },
+      { name: "双环科技", code: "000707", price: 0, entry: 6.15, heavy: 6, today: 0, yesterday: 0, tp1: 6.46, tp2: 6.89 },
+      { name: "中化国际", code: "600500", price: 0, entry: 4, heavy: 3.8, today: 0, yesterday: 0, tp1: 4.2, tp2: 4.48 },
+      { name: "四川美丰", code: "000731", price: 0, entry: 7.2, heavy: 5.5, today: 0, yesterday: 0, tp1: 7.56, tp2: 8.06 },
+      { name: "中国中冶", code: "601618", price: 0, entry: 3.15, heavy: 3.14, today: 0, yesterday: 0, tp1: 3.31, tp2: 3.53 },
+      { name: "雪峰科技", code: "603227", price: 0, entry: 7.5, heavy: 7.5, today: 0, yesterday: 0, tp1: 7.88, tp2: 8.4 },
+      { name: "中粮科工", code: "301058", price: 0, entry: 10, heavy: 10, today: 0, yesterday: 0, tp1: 10.5, tp2: 11.2 },
+      { name: "贵研铂业", code: "600459", price: 0, entry: 18.5, heavy: 12, today: 0, yesterday: 0, tp1: 19.42, tp2: 20.72 },
+      { name: "恒邦股份", code: "002237", price: 0, entry: 12, heavy: 9, today: 0, yesterday: 0, tp1: 12.6, tp2: 13.44 },
+      { name: "泰山石油", code: "000554", price: 0, entry: 6.5, heavy: 6, today: 0, yesterday: 0, tp1: 6.82, tp2: 7.28 },
+      { name: "中盐化工", code: "600328", price: 0, entry: 8, heavy: 7.5, today: 0, yesterday: 0, tp1: 8.4, tp2: 8.96 },
+      { name: "岳阳林纸", code: "600963", price: 0, entry: 4, heavy: 3.5, today: 0, yesterday: 0, tp1: 4.2, tp2: 4.48 },
+      { name: "华阳股份", code: "600348", price: 0, entry: 6.4, heavy: 6, today: 0, yesterday: 0, tp1: 6.72, tp2: 7.17 },
+      { name: "湖南海利", code: "603639", price: 0, entry: 6, heavy: 5.5, today: 0, yesterday: 0, tp1: 6.3, tp2: 6.72 },
+      { name: "安迪苏", code: "600299", price: 0, entry: 9, heavy: 8, today: 0, yesterday: 0, tp1: 9.45, tp2: 10.08 },
+      { name: "河钢资源", code: "000923", price: 0, entry: 13.5, heavy: 13.5, today: 0, yesterday: 0, tp1: 14.18, tp2: 15.12 },
+      { name: "海油工程", code: "600583", price: 0, entry: 5, heavy: 4.5, today: 0, yesterday: 0, tp1: 5.25, tp2: 5.6 },
+      { name: "中国铝业", code: "601600", price: 0, entry: 6.5, heavy: 6.5, today: 0, yesterday: 0, tp1: 6.82, tp2: 7.28 },
+      { name: "天富能源", code: "600509", price: 0, entry: 5.5, heavy: 5.5, today: 0, yesterday: 0, tp1: 5.78, tp2: 6.16 },
+      { name: "昊华科技", code: "600378", price: 0, entry: 23, heavy: 23, today: 0, yesterday: 0, tp1: 24.15, tp2: 25.76 },
+      { name: "钒钛股份", code: "000629", price: 0, entry: 2.4, heavy: 2.2, today: 0, yesterday: 0, tp1: 2.52, tp2: 2.69 },
+      { name: "中信金属", code: "601061", price: 0, entry: 7, heavy: 7, today: 0, yesterday: 0, tp1: 7.35, tp2: 7.84 },
+      { name: "东华科技", code: "002140", price: 0, entry: 7.5, heavy: 7.5, today: 0, yesterday: 0, tp1: 7.88, tp2: 8.4 },
+      { name: "沧州大化", code: "600230", price: 0, entry: 10, heavy: 9, today: 0, yesterday: 0, tp1: 10.5, tp2: 11.2 },
+      { name: "南钢股份", code: "600282", price: 0, entry: 4, heavy: 3, today: 0, yesterday: 0, tp1: 4.2, tp2: 4.48 },
+      { name: "利尔化学", code: "002258", price: 0, entry: 8, heavy: 8, today: 0, yesterday: 0, tp1: 8.4, tp2: 8.96 },
+      { name: "鲁西化工", code: "000830", price: 0, entry: 9, heavy: 9, today: 0, yesterday: 0, tp1: 9.45, tp2: 10.08 },
+      { name: "杭氧股份", code: "002430", price: 0, entry: 16, heavy: 15, today: 0, yesterday: 0, tp1: 16.8, tp2: 17.92 },
+      { name: "扬农化工", code: "600486", price: 0, entry: 45, heavy: 45, today: 0, yesterday: 0, tp1: 47.25, tp2: 50.4 },
+      { name: "金钼股份", code: "601958", price: 0, entry: 10, heavy: 6, today: 0, yesterday: 0, tp1: 10.5, tp2: 11.2 },
+      { name: "锡业股份", code: "000960", price: 0, entry: 14, heavy: 8, today: 0, yesterday: 0, tp1: 14.7, tp2: 15.68 },
+      { name: "东方钽业", code: "000962", price: 0, entry: 8, heavy: 12, today: 0, yesterday: 0, tp1: 8.4, tp2: 8.96 },
+      { name: "华鲁恒升", code: "600426", price: 0, entry: 20, heavy: 15, today: 0, yesterday: 0, tp1: 21, tp2: 22.4 },
+      { name: "宝光股份", code: "600379", price: 0, entry: 7, heavy: 6, today: 0, yesterday: 0, tp1: 7.35, tp2: 7.84 },
+      { name: "宝钛股份", code: "600456", price: 0, entry: 17, heavy: 16, today: 0, yesterday: 0, tp1: 17.85, tp2: 19.04 },
+      { name: "株冶集团", code: "600961", price: 0, entry: 7.5, heavy: 7.5, today: 0, yesterday: 0, tp1: 7.88, tp2: 8.4 },
+      { name: "ST应急", code: "300527", price: 0, entry: 7.5, heavy: 4, today: 0, yesterday: 0, tp1: 7.88, tp2: 8.4 },
+      { name: "华锡有色", code: "600301", price: 0, entry: 14, heavy: 14, today: 0, yesterday: 0, tp1: 14.7, tp2: 15.68 },
+      { name: "金天钛业", code: "688750", price: 0, entry: 8, heavy: 8, today: 0, yesterday: 0, tp1: 8.4, tp2: 8.96 },
+      { name: "厦门钨业", code: "600549", price: 0, entry: null, heavy: 12, today: 0, yesterday: 0, tp1: null, tp2: null },
+      { name: "盛和资源", code: "600392", price: 0, entry: null, heavy: 7, today: 0, yesterday: 0, tp1: null, tp2: null },
+      { name: "北方稀土", code: "600111", price: 0, entry: null, heavy: 10, today: 0, yesterday: 0, tp1: null, tp2: null },
+      { name: "中粮糖业", code: "600737", price: 0, entry: null, heavy: 6, today: 0, yesterday: 0, tp1: null, tp2: null },
+      { name: "中钢天源", code: "002057", price: 0, entry: 7, heavy: 6, today: 0, yesterday: 0, tp1: 7.35, tp2: 7.84 },
+      { name: "北元集团", code: "601568", price: 0, entry: 4, heavy: 3.5, today: 0, yesterday: 0, tp1: 4.2, tp2: 4.48 },
+      { name: "航发控制", code: "000738", price: 0, entry: 15, heavy: null, today: 0, yesterday: 0, tp1: 15.75, tp2: 16.8 },
+      { name: "中泰化学", code: "002092", price: 0, entry: 4, heavy: null, today: 0, yesterday: 0, tp1: 4.2, tp2: 4.48 },
+      { name: "中钨高新", code: "000657", price: 0, entry: 6, heavy: null, today: 0, yesterday: 0, tp1: 6.3, tp2: 6.72 },
+      { name: "辉隆股份", code: "002556", price: 0, entry: 5.3, heavy: 4.3, today: 0, yesterday: 0, tp1: 5.56, tp2: 5.94 },
+      { name: "安琪酵母", code: "600298", price: 0, entry: 36, heavy: null, today: 0, yesterday: 0, tp1: 37.8, tp2: 40.32 },
+      { name: "中农立华", code: "603970", price: 0, entry: 11, heavy: null, today: 0, yesterday: 0, tp1: 11.55, tp2: 12.32 },
+      { name: "氯碱化工", code: "600618", price: 0, entry: 9, heavy: null, today: 0, yesterday: 0, tp1: 9.45, tp2: 10.08 },
+      { name: "中密控股", code: "300470", price: 0, entry: 34, heavy: 30, today: 0, yesterday: 0, tp1: 35.7, tp2: 38.08 },
+      { name: "耀皮玻璃", code: "600819", price: 0, entry: 5, heavy: null, today: 0, yesterday: 0, tp1: 5.25, tp2: 5.6 },
+      { name: "中复神鹰", code: "688295", price: 0, entry: 18, heavy: 17, today: 0, yesterday: 0, tp1: 18.9, tp2: 20.16 },
+      { name: "三友化工", code: "600409", price: 0, entry: 6, heavy: 5.5, today: 0, yesterday: 0, tp1: 6.3, tp2: 6.72 },
+      { name: "中牧股份", code: "600195", price: 0, entry: 7.4, heavy: 7.4, today: 0, yesterday: 0, tp1: 7.77, tp2: 8.29 },
+      { name: "岳阳兴长", code: "000819", price: 0, entry: 14, heavy: null, today: 0, yesterday: 0, tp1: 14.7, tp2: 15.68 }
+    ];
+
+    const STORAGE_KEY = "portfolio-monitor-positions-v3";
+    const REFRESH_INTERVAL_MS = 10000;
+
+    function withId(list) {
+      return list.map((item, index) => ({
+        ...item,
+        id: item.id || `p${index + 1}`
+      }));
+    }
+
+    function loadPositions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            return withId(parsed);
+          }
+        }
+      } catch (err) {
+        console.warn("读取本地持仓失败，将使用默认模拟数据", err);
+      }
+      return withId(seedPositions);
+    }
+
+    const allPositions = loadPositions();
+
+    function savePositions() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(allPositions));
+    }
+
+    function pct(current, reference) {
+      return ((current - reference) / reference) * 100;
+    }
+
+    function hasValue(value) {
+      return Number.isFinite(value) && value > 0;
+    }
+
+    function formatNumber(value) {
+      return hasValue(value) ? value.toFixed(2) : "--";
+    }
+
+    function safePct(current, reference) {
+      if (!hasValue(current) || !hasValue(reference)) {
+        return null;
+      }
+      return pct(current, reference);
+    }
+
+    function formatPct(num) {
+      return `${num >= 0 ? "+" : ""}${num.toFixed(2)}%`;
+    }
+
+    function normalizeCode(code) {
+      return String(code || "").replace(/\D/g, "").slice(0, 6);
+    }
+
+    function toSecId(code) {
+      const cleanCode = normalizeCode(code);
+      if (!cleanCode) return "";
+      if (cleanCode.startsWith("6") || cleanCode.startsWith("9")) return `1.${cleanCode}`;
+      return `0.${cleanCode}`;
+    }
+
+    function splitArray(source, size) {
+      const chunks = [];
+      for (let i = 0; i < source.length; i += size) {
+        chunks.push(source.slice(i, i + size));
+      }
+      return chunks;
+    }
+
+    async function fetchQuoteChunk(secIds) {
+      const url = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f12,f14,f2,f17,f18&secids=${encodeURIComponent(secIds.join(","))}`;
+      const resp = await fetch(url);
+      if (!resp.ok) {
+        throw new Error("行情源请求失败");
+      }
+      const json = await resp.json();
+      const diff = json?.data?.diff;
+      if (!Array.isArray(diff)) {
+        return [];
+      }
+
+      return diff
+        .filter((row) => row && row.f12)
+        .map((row) => ({
+          code: String(row.f12),
+          name: String(row.f14 || "").trim(),
+          price: Number(row.f2),
+          open: Number(row.f17),
+          prevClose: Number(row.f18)
+        }));
+    }
+
+    async function fetchQuotes(codes) {
+      const secIds = codes.map(toSecId).filter(Boolean);
+      const chunks = splitArray(secIds, 60);
+      const merged = [];
+      for (const chunk of chunks) {
+        const part = await fetchQuoteChunk(chunk);
+        merged.push(...part);
+      }
+      return merged;
+    }
+
+    function trendCell(value) {
+      const cls = value >= 0 ? "up" : "down";
+      const arrow = value >= 0 ? "▲" : "▼";
+      return `<span class="${cls}"><span class="arrow">${arrow}</span>${Math.abs(value).toFixed(2)}%</span>`;
+    }
+
+    function ratioCell(ratio) {
+      if (!Number.isFinite(ratio)) {
+        return `<span class="sub">--</span>`;
+      }
+      return `<span class="sub ${ratio >= 0 ? "up" : "down"}">${formatPct(ratio)}</span>`;
+    }
+
+    function editInput(item, field) {
+      const value = item[field];
+      return `<input class="edit-price-input" data-id="${item.id}" data-field="${field}" type="number" min="0.01" step="0.01" value="${hasValue(value) ? value.toFixed(2) : ""}" />`;
+    }
+
+    function rowTemplate(item) {
+      const entryPct = safePct(item.price, item.entry);
+      const heavyPct = safePct(item.price, item.heavy);
+
+      return `
+        <tr>
+          <td class="name"><div class="name-top"><span class="name-text">${item.name}</span><button class="del-btn" data-delete-id="${item.id}" type="button">删除</button></div></td>
+          <td><div class="code">${item.code}</div></td>
+          <td><span class="price">${formatNumber(item.price)}</span></td>
+          <td>
+            ${editInput(item, "entry")}
+            ${ratioCell(entryPct)}
+          </td>
+          <td>
+            ${editInput(item, "heavy")}
+            ${ratioCell(heavyPct)}
+          </td>
+          <td>${trendCell(item.today)}</td>
+          <td>${trendCell(item.yesterday)}</td>
+          <td><span class="tp tp1">${formatNumber(item.tp1)}</span></td>
+          <td><span class="tp tp2">${formatNumber(item.tp2)}</span></td>
+        </tr>
+      `;
+    }
+
+    const positionBody = document.getElementById("positionBody");
+    const countBadge = document.getElementById("countBadge");
+    const searchInput = document.getElementById("searchInput");
+    const toggleAddBtn = document.getElementById("toggleAddBtn");
+    const refreshNowBtn = document.getElementById("refreshNowBtn");
+    const modeNote = document.getElementById("modeNote");
+    const addPanel = document.getElementById("addPanel");
+    const addForm = document.getElementById("addForm");
+    const addCodeInput = document.getElementById("addCode");
+    const addNameInput = document.getElementById("addName");
+    const addLivePriceInput = document.getElementById("addLivePrice");
+    let currentKeyword = "";
+    let refreshTimer = null;
+
+    function renderTable(keyword = "") {
+      currentKeyword = keyword;
+      const q = keyword.trim().toLowerCase();
+      const filtered = allPositions.filter((item) => {
+        if (!q) return true;
+        return item.name.toLowerCase().includes(q) || item.code.includes(q);
+      });
+
+      if (!filtered.length) {
+        positionBody.innerHTML = `<tr><td colspan="9" class="empty">未找到匹配的持仓</td></tr>`;
+      } else {
+        positionBody.innerHTML = filtered.map(rowTemplate).join("");
+      }
+
+      countBadge.textContent = `${filtered.length} 支持仓`;
+    }
+
+    function updatePositionField(id, field, rawValue) {
+      const value = Number(rawValue);
+      if (!Number.isFinite(value) || value <= 0) {
+        return false;
+      }
+
+      const target = allPositions.find((item) => item.id === id);
+      if (!target) {
+        return false;
+      }
+
+      target[field] = +value.toFixed(2);
+      if (field === "entry") {
+        target.tp1 = +(target[field] * 1.05).toFixed(2);
+        target.tp2 = +(target[field] * 1.12).toFixed(2);
+      }
+      savePositions();
+      return true;
+    }
+
+    function deletePosition(id) {
+      const index = allPositions.findIndex((item) => item.id === id);
+      if (index < 0) {
+        return false;
+      }
+      allPositions.splice(index, 1);
+      savePositions();
+      return true;
+    }
+
+    function setModeMessage(html) {
+      modeNote.innerHTML = html;
+    }
+
+    async function fetchAddQuote() {
+      const code = normalizeCode(addCodeInput.value);
+      if (!/^\d{6}$/.test(code)) {
+        addLivePriceInput.value = "";
+        return null;
+      }
+      try {
+        const quotes = await fetchQuotes([code]);
+        const q = quotes[0];
+        if (q && Number.isFinite(q.price) && q.price > 0) {
+          addLivePriceInput.value = q.price.toFixed(2);
+        } else {
+          addLivePriceInput.value = "";
+        }
+        if (q && q.name) {
+          addNameInput.value = q.name;
+        }
+        return q || null;
+      } catch (err) {
+        addLivePriceInput.value = "";
+        console.warn("按代码抓取名称失败", err);
+      }
+      return null;
+    }
+
+    async function refreshQuotes() {
+      if (!allPositions.length) {
+        setModeMessage("行情状态：<strong class=\"warn\">当前无持仓，等待新增</strong>");
+        return;
+      }
+
+      const codes = allPositions.map((item) => item.code);
+      try {
+        const quotes = await fetchQuotes(codes);
+        const byCode = new Map(quotes.map((q) => [q.code, q]));
+        let hit = 0;
+
+        for (const item of allPositions) {
+          const q = byCode.get(item.code);
+          if (!q || !Number.isFinite(q.price) || q.price <= 0) {
+            continue;
+          }
+          item.price = +q.price.toFixed(2);
+          if (q.name) {
+            item.name = q.name;
+          }
+          if (Number.isFinite(q.open) && q.open > 0) {
+            item.today = +pct(item.price, q.open).toFixed(2);
+          }
+          if (Number.isFinite(q.prevClose) && q.prevClose > 0) {
+            item.yesterday = +pct(item.price, q.prevClose).toFixed(2);
+          }
+          hit += 1;
+        }
+
+        savePositions();
+        renderTable(currentKeyword);
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+        setModeMessage(`行情状态：<strong class=\"ok\">实时更新中</strong> | 成功 ${hit}/${allPositions.length} | 最近刷新 ${hh}:${mm}:${ss}`);
+      } catch (err) {
+        setModeMessage("行情状态：<strong class=\"warn\">请求失败，已保留本地数据</strong> | 可检查网络后点“立即刷新”");
+      }
+    }
+
+    function startRealtime() {
+      if (refreshTimer) {
+        clearInterval(refreshTimer);
+      }
+      refreshQuotes();
+      refreshTimer = setInterval(refreshQuotes, REFRESH_INTERVAL_MS);
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      renderTable(e.target.value);
+    });
+
+    toggleAddBtn.addEventListener("click", () => {
+      addPanel.hidden = !addPanel.hidden;
+      toggleAddBtn.textContent = addPanel.hidden ? "新增持仓" : "收起新增";
+    });
+
+    refreshNowBtn.addEventListener("click", () => {
+      refreshQuotes();
+    });
+
+    positionBody.addEventListener("change", (e) => {
+      if (!(e.target instanceof HTMLInputElement)) {
+        return;
+      }
+
+      if (!e.target.classList.contains("edit-price-input")) {
+        return;
+      }
+
+      const id = e.target.dataset.id;
+      const field = e.target.dataset.field;
+      if (!id || (field !== "entry" && field !== "heavy")) {
+        return;
+      }
+
+      const ok = updatePositionField(id, field, e.target.value);
+      if (!ok) {
+        alert("请输入大于 0 的有效价格");
+      }
+      renderTable(currentKeyword);
+    });
+
+    positionBody.addEventListener("click", (e) => {
+      if (!(e.target instanceof HTMLElement)) {
+        return;
+      }
+      const id = e.target.getAttribute("data-delete-id");
+      if (!id) {
+        return;
+      }
+      const ok = deletePosition(id);
+      if (ok) {
+        renderTable(currentKeyword);
+      }
+    });
+
+    addCodeInput.addEventListener("blur", () => {
+      fetchAddQuote();
+    });
+
+    addForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const formData = new FormData(addForm);
+      let name = String(formData.get("name") || "").trim();
+      const code = String(formData.get("code") || "").trim();
+      const entryRaw = String(formData.get("entry") || "").trim();
+      const heavyRaw = String(formData.get("heavy") || "").trim();
+      const entry = entryRaw ? Number(entryRaw) : null;
+      const heavy = heavyRaw ? Number(heavyRaw) : null;
+
+      if (!/^\d{6}$/.test(code)) {
+        alert("请填写正确的 6 位代码");
+        return;
+      }
+
+      if ((entry !== null && (!Number.isFinite(entry) || entry <= 0)) || (heavy !== null && (!Number.isFinite(heavy) || heavy <= 0))) {
+        alert("入场、重仓如填写则必须大于 0");
+        return;
+      }
+
+      if (allPositions.some((item) => item.code === code)) {
+        alert("该代码已存在，请换一个代码");
+        return;
+      }
+
+      const tryAdd = async () => {
+        const quote = await fetchAddQuote();
+        if (!quote || !Number.isFinite(quote.price) || quote.price <= 0) {
+          alert("未能根据股票代码抓取到实时价格，请确认代码正确或稍后重试");
+          return;
+        }
+
+        if (!name) {
+          name = quote.name || `未命名-${code}`;
+        }
+
+        const price = +quote.price.toFixed(2);
+        const today = Number.isFinite(quote.open) && quote.open > 0 ? +pct(price, quote.open).toFixed(2) : 0;
+        const yesterday = Number.isFinite(quote.prevClose) && quote.prevClose > 0 ? +pct(price, quote.prevClose).toFixed(2) : 0;
+
+        allPositions.unshift({
+          id: `p${Date.now()}`,
+          name,
+          code,
+          price,
+          entry: entry === null ? null : +entry.toFixed(2),
+          heavy: heavy === null ? null : +heavy.toFixed(2),
+          today,
+          yesterday,
+          tp1: entry === null ? null : +(entry * 1.05).toFixed(2),
+          tp2: entry === null ? null : +(entry * 1.12).toFixed(2)
+        });
+
+        savePositions();
+
+        addForm.reset();
+        addLivePriceInput.value = "";
+        renderTable(currentKeyword);
+        refreshQuotes();
+      };
+
+      tryAdd();
+    });
+
+    renderTable();
+    startRealtime();
+  </script>
+</body>
+</html>

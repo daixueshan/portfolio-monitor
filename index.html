@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="refresh" content="0; url=./portfolio-monitor.html" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>持仓监控</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #101a2f;
+      --text: #d7e3f4;
+      --accent: #5e9cff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(1200px 700px at 10% -5%, #1e2b4b 0%, transparent 55%),
+        radial-gradient(1000px 600px at 120% 10%, #17365e 0%, transparent 60%),
+        linear-gradient(145deg, #070d18 0%, #0b1220 40%, #0f1a30 100%);
+      color: var(--text);
+      font-family: "DIN Alternate", "Bahnschrift", "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    .card {
+      width: min(460px, 100%);
+      padding: 24px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(20, 35, 64, 0.94), rgba(12, 22, 41, 0.96));
+      border: 1px solid #24324b;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 24px;
+    }
+
+    p {
+      margin: 0;
+      color: #aabdd8;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    a {
+      display: inline-block;
+      margin-top: 18px;
+      color: white;
+      text-decoration: none;
+      background: linear-gradient(180deg, #2f5f9a, #244a78);
+      border: 1px solid #33598f;
+      border-radius: 10px;
+      padding: 10px 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>持仓监控</h1>
+    <p>页面正在跳转。如果没有自动进入，请点击下方按钮。</p>
+    <a href="./portfolio-monitor.html">进入持仓监控</a>
+  </div>
+</body>
+</html>
