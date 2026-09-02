@@ -126,12 +126,14 @@
 
     .board {
       width: min(1200px, 100%);
+      max-width: none;
       margin: 0 auto;
       border-radius: 16px;
       background: linear-gradient(180deg, rgba(20, 35, 64, 0.92), rgba(12, 22, 41, 0.96));
       border: 1px solid #24324b;
       box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
       overflow: hidden;
+      resize: horizontal;
     }
 
     .toolbar {
@@ -242,7 +244,7 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(100px, 1fr));
+      grid-template-columns: repeat(6, minmax(100px, 1fr));
       gap: 10px;
       align-items: end;
     }
@@ -254,7 +256,8 @@
       margin-bottom: 5px;
     }
 
-    .form-item input {
+    .form-item input,
+    .form-item select {
       width: 100%;
       height: 34px;
       border-radius: 8px;
@@ -266,7 +269,8 @@
       font-size: 13px;
     }
 
-    .form-item input:focus {
+    .form-item input:focus,
+    .form-item select:focus {
       border-color: #5e9cff;
       box-shadow: 0 0 0 2px rgba(94, 156, 255, 0.15);
     }
@@ -306,6 +310,42 @@
       box-shadow: 0 0 0 2px rgba(110, 166, 255, 0.18);
     }
 
+    .risk-select {
+      width: 100%;
+      height: 30px;
+      border: 1px solid #2c446b;
+      border-radius: 6px;
+      background: #0f1a33;
+      color: #c9dbf7;
+      padding: 0 4px;
+      outline: none;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .risk-select:focus {
+      border-color: #6ea6ff;
+      box-shadow: 0 0 0 2px rgba(110, 166, 255, 0.18);
+    }
+
+    .risk-select.risk-high {
+      color: #ff9ba2;
+      border-color: #a94550;
+      background: rgba(130, 31, 43, 0.42);
+    }
+
+    .risk-select.risk-medium {
+      color: #ffd77a;
+      border-color: #9b7627;
+      background: rgba(112, 81, 20, 0.38);
+    }
+
+    .risk-select.risk-low {
+      color: #76dfaa;
+      border-color: #287a54;
+      background: rgba(20, 105, 69, 0.38);
+    }
+
     .table-wrap {
       max-height: 540px;
       overflow: auto;
@@ -313,6 +353,7 @@
 
     table {
       width: 100%;
+      min-width: 1480px;
       border-collapse: separate;
       border-spacing: 0;
       table-layout: fixed;
@@ -344,6 +385,47 @@
       letter-spacing: 0.6px;
     }
 
+    .column-resizer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 5;
+      width: 14px;
+      height: 100%;
+      cursor: col-resize;
+      touch-action: none;
+    }
+
+    .column-resizer::after {
+      position: absolute;
+      top: 22%;
+      bottom: 22%;
+      left: 6px;
+      width: 2px;
+      border-radius: 2px;
+      background: #49688f;
+      content: "";
+    }
+
+    .column-resizer:hover::after,
+    .column-resizer.is-resizing::after {
+      background: #7eb2ff;
+      box-shadow: 0 0 8px rgba(126, 178, 255, 0.8);
+    }
+
+    thead th:first-child {
+      left: 0;
+      z-index: 4;
+    }
+
+    th.name-column {
+      width: 150px !important;
+    }
+
+    th.note-column {
+      width: 100px !important;
+    }
+
     tbody tr {
       background: rgba(12, 22, 42, 0.75);
       transition: background-color 0.15s ease;
@@ -358,6 +440,9 @@
     }
 
     .name {
+      position: sticky;
+      left: 0;
+      z-index: 1;
       color: var(--name);
       font-weight: 600;
       text-align: left;
@@ -374,6 +459,22 @@
     .name-text {
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .note-cell {
+      white-space: normal;
+    }
+
+    tbody tr .name {
+      background: rgba(12, 22, 42, 0.98);
+    }
+
+    tbody tr:nth-child(even) .name {
+      background: rgba(16, 28, 53, 0.98);
+    }
+
+    tbody tr:hover .name {
+      background: rgba(34, 59, 104, 0.92);
     }
 
     .del-btn {
@@ -451,6 +552,17 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
+    .buy-signal {
+      display: inline-block;
+      min-width: 44px;
+      border-radius: 6px;
+      padding: 4px 6px;
+      background: #a62f40;
+      color: #fff4f5;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
     .footer {
       padding: 12px 16px 16px;
       color: #8ea5c8;
@@ -515,6 +627,7 @@
 
       .board {
         width: 100%;
+        resize: none;
         border-radius: 0;
         border-left: none;
         border-right: none;
@@ -543,7 +656,7 @@
       }
 
       table {
-        min-width: 860px;
+        min-width: 1480px;
         font-size: 12px;
       }
 
@@ -559,6 +672,10 @@
       .edit-price-input {
         width: 72px;
         font-size: 12px;
+      }
+
+      .edit-note-input {
+        min-width: 120px;
       }
 
       .tp {
@@ -604,8 +721,25 @@
           <input id="addCode" name="code" type="text" placeholder="6位代码" pattern="[0-9]{6}" required />
         </div>
         <div class="form-item">
+          <label for="addRiskLevel">风险等级</label>
+          <select id="addRiskLevel" name="riskLevel">
+            <option value="">未设置</option>
+            <option value="高风险">高风险</option>
+            <option value="中风险">中风险</option>
+            <option value="低风险">低风险</option>
+          </select>
+        </div>
+        <div class="form-item">
           <label for="addLivePrice">现价</label>
           <input id="addLivePrice" name="livePrice" type="text" placeholder="按代码自动抓取" readonly />
+        </div>
+        <div class="form-item">
+          <label for="addActualPrice">实际购买价</label>
+          <input id="addActualPrice" name="actualPrice" type="number" min="0.01" step="0.01" placeholder="实际成交均价" />
+        </div>
+        <div class="form-item">
+          <label for="addMindPrice">心理价位</label>
+          <input id="addMindPrice" name="mindPrice" type="number" min="0.01" step="0.01" placeholder="计划关注价" />
         </div>
         <div class="form-item">
           <label for="addEntry">入场</label>
@@ -620,18 +754,30 @@
     </div>
 
     <div class="table-wrap">
-      <table>
+      <table id="positionsTable">
         <thead>
           <tr>
-            <th style="width: 14%;">名称</th>
-            <th style="width: 10%;">代码</th>
-            <th style="width: 10%;">价格</th>
-            <th style="width: 13%;">入场</th>
-            <th style="width: 13%;">重仓</th>
-            <th style="width: 10%;">今日</th>
-            <th style="width: 10%;">昨日</th>
-            <th style="width: 10%;">止盈1</th>
-            <th style="width: 10%;">止盈2</th>
+            <th class="name-column">名称</th>
+            <th class="note-column">风险等级</th>
+            <th style="width: 8%;">代码</th>
+            <th style="width: 8%;">价格</th>
+            <th style="width: 10%;">近2年最低价</th>
+            <th style="width: 8%;">市盈率(动)</th>
+            <th style="width: 8%;">市净率</th>
+            <th style="width: 8%;">净资产收益率</th>
+            <th style="width: 8%;">资产负债率</th>
+            <th style="width: 11%;">应收/归母权益</th>
+            <th style="width: 8%;">净现金周期</th>
+            <th style="width: 11%;">实际购买价</th>
+            <th style="width: 10%;">近12月每10股分红(自动)</th>
+            <th style="width: 10%;">税后股息收益率</th>
+            <th style="width: 10%;">心理价位</th>
+            <th style="width: 8%;">操作提示</th>
+            <th style="width: 10%;">入场</th>
+            <th style="width: 10%;">重仓</th>
+            <th style="width: 7%;">今日</th>
+            <th style="width: 7%;">昨日</th>
+            <th style="width: 10%;">止盈价</th>
           </tr>
         </thead>
         <tbody id="positionBody"></tbody>
@@ -739,7 +885,14 @@
     ];
 
     const STORAGE_KEY = "portfolio-monitor-positions-v3";
+    const COLUMN_WIDTHS_KEY = "portfolio-monitor-column-widths-v2";
+    const DIVIDEND_REFRESH_DATE_KEY = "portfolio-monitor-dividend-refresh-date-v1";
+    const DEBT_ASSET_REFRESH_DATE_KEY = "portfolio-monitor-debt-asset-refresh-date-v2";
+    const CASH_CYCLE_REFRESH_DATE_KEY = "portfolio-monitor-cash-cycle-refresh-date-v1";
+    const TWO_YEAR_LOW_REFRESH_DATE_KEY = "portfolio-monitor-two-year-low-refresh-date-v1";
+    const RECEIVABLE_EQUITY_REFRESH_DATE_KEY = "portfolio-monitor-receivable-equity-refresh-date-v1";
     const REFRESH_INTERVAL_MS = 10000;
+    let currentQuoteSource = "东方财富";
 
     function withId(list) {
       return list.map((item, index) => ({
@@ -792,6 +945,10 @@
       return `${num >= 0 ? "+" : ""}${num.toFixed(2)}%`;
     }
 
+    function formatMetric(value) {
+      return Number.isFinite(value) && value !== 0 ? value.toFixed(2) : "--";
+    }
+
     function normalizeCode(code) {
       return String(code || "").replace(/\D/g, "").slice(0, 6);
     }
@@ -812,7 +969,7 @@
     }
 
     async function fetchQuoteChunk(secIds) {
-      const url = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f12,f14,f2,f17,f18&secids=${encodeURIComponent(secIds.join(","))}`;
+      const url = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f12,f14,f2,f17,f18,f9,f23,f37&secids=${encodeURIComponent(secIds.join(","))}`;
       const resp = await fetch(url);
       if (!resp.ok) {
         throw new Error("行情源请求失败");
@@ -830,19 +987,364 @@
           name: String(row.f14 || "").trim(),
           price: Number(row.f2),
           open: Number(row.f17),
-          prevClose: Number(row.f18)
+          prevClose: Number(row.f18),
+          pe: Number(row.f9),
+          pb: Number(row.f23),
+          roe: Number(row.f37)
         }));
     }
 
     async function fetchQuotes(codes) {
       const secIds = codes.map(toSecId).filter(Boolean);
       const chunks = splitArray(secIds, 60);
-      const merged = [];
-      for (const chunk of chunks) {
-        const part = await fetchQuoteChunk(chunk);
-        merged.push(...part);
+      const fetchAllTencentQuotes = async (targetChunks) => {
+        const merged = [];
+        for (const chunk of targetChunks) {
+          const part = await fetchTencentQuoteChunk(chunk);
+          merged.push(...part);
+        }
+        return merged;
+      };
+
+      try {
+        const merged = [];
+        for (const chunk of chunks) {
+          const part = await fetchQuoteChunk(chunk);
+          merged.push(...part);
+        }
+        const returnedCodes = new Set(merged.map((item) => item.code));
+        const missingChunks = splitArray(secIds.filter((secId) => !returnedCodes.has(secId.slice(2))), 60);
+        if (!missingChunks.length) {
+          currentQuoteSource = "东方财富";
+          return merged;
+        }
+        const fallbackQuotes = await fetchAllTencentQuotes(missingChunks);
+        currentQuoteSource = "东方财富 + 腾讯备用";
+        return [...merged, ...fallbackQuotes];
+      } catch (eastmoneyError) {
+        const merged = await fetchAllTencentQuotes(chunks);
+        currentQuoteSource = "腾讯备用";
+        return merged;
       }
-      return merged;
+    }
+
+    async function fetchDividendPer10(code) {
+      const query = new URLSearchParams({
+        reportName: "RPT_SHAREBONUS_DET",
+        columns: "SECURITY_CODE,PRETAX_BONUS_RMB,EX_DIVIDEND_DATE,ASSIGN_PROGRESS",
+        filter: `(SECURITY_CODE="${code}")`,
+        pageNumber: "1",
+        pageSize: "50",
+        sortTypes: "-1",
+        sortColumns: "EX_DIVIDEND_DATE",
+        source: "WEB",
+        client: "WEB"
+      });
+      const response = await fetch(`https://datacenter-web.eastmoney.com/api/data/v1/get?${query}`);
+      if (!response.ok) {
+        throw new Error("分红数据请求失败");
+      }
+      const data = await response.json();
+      const cutoff = new Date();
+      cutoff.setFullYear(cutoff.getFullYear() - 1);
+      return (data?.result?.data || []).reduce((sum, record) => {
+        const exDate = new Date(record.EX_DIVIDEND_DATE);
+        const amount = Number(record.PRETAX_BONUS_RMB);
+        if (record.ASSIGN_PROGRESS !== "实施分配" || !Number.isFinite(amount) || amount < 0 || Number.isNaN(exDate.getTime()) || exDate < cutoff) {
+          return sum;
+        }
+        return sum + amount;
+      }, 0);
+    }
+
+    async function refreshDividendData() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(DIVIDEND_REFRESH_DATE_KEY) === today) {
+        return;
+      }
+
+      let updated = 0;
+      for (const positions of splitArray(allPositions, 6)) {
+        const results = await Promise.all(positions.map(async (item) => {
+          try {
+            return { item, dividendPer10: await fetchDividendPer10(item.code) };
+          } catch (error) {
+            return null;
+          }
+        }));
+        for (const result of results) {
+          if (!result) continue;
+          result.item.dividendPer10 = +result.dividendPer10.toFixed(2);
+          updated += 1;
+        }
+      }
+
+      if (updated) {
+        savePositions();
+        renderTable(currentKeyword);
+      }
+      if (updated === allPositions.length) {
+        localStorage.setItem(DIVIDEND_REFRESH_DATE_KEY, today);
+      }
+    }
+
+    async function fetchDebtAssetRatio(code) {
+      const query = new URLSearchParams({
+        reportName: "RPT_DMSK_FN_BALANCE",
+        columns: "SECURITY_CODE,REPORT_DATE,DEBT_ASSET_RATIO",
+        filter: `(SECURITY_CODE="${code}")`,
+        pageNumber: "1",
+        pageSize: "1",
+        sortTypes: "-1",
+        sortColumns: "REPORT_DATE",
+        source: "WEB",
+        client: "WEB"
+      });
+      const response = await fetch(`https://datacenter-web.eastmoney.com/api/data/v1/get?${query}`);
+      if (!response.ok) {
+        throw new Error("资产负债率请求失败");
+      }
+      return Number((await response.json())?.result?.data?.[0]?.DEBT_ASSET_RATIO);
+    }
+
+    async function refreshDebtAssetRatioData() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(DEBT_ASSET_REFRESH_DATE_KEY) === today) {
+        return;
+      }
+
+      let updated = 0;
+      for (const positions of splitArray(allPositions, 6)) {
+        const results = await Promise.all(positions.map(async (item) => {
+          try {
+            return { item, debtAssetRatio: await fetchDebtAssetRatio(item.code) };
+          } catch (error) {
+            return null;
+          }
+        }));
+        for (const result of results) {
+          if (!result || !Number.isFinite(result.debtAssetRatio)) continue;
+          result.item.debtAssetRatio = +result.debtAssetRatio.toFixed(2);
+          updated += 1;
+        }
+      }
+
+      if (updated) {
+        savePositions();
+        renderTable(currentKeyword);
+      }
+      if (updated === allPositions.length) {
+        localStorage.setItem(DEBT_ASSET_REFRESH_DATE_KEY, today);
+      }
+    }
+
+    async function fetchTwoYearLow(code) {
+      const end = new Date();
+      const begin = new Date(end);
+      begin.setFullYear(begin.getFullYear() - 2);
+      const query = new URLSearchParams({
+        secid: toSecId(code),
+        fields1: "f1,f2,f3,f4,f5,f6",
+        fields2: "f51,f52,f53,f54,f55,f56",
+        klt: "101",
+        fqt: "1",
+        beg: begin.toISOString().slice(0, 10).replaceAll("-", ""),
+        end: end.toISOString().slice(0, 10).replaceAll("-", "")
+      });
+      const response = await fetch(`https://push2his.eastmoney.com/api/qt/stock/kline/get?${query}`);
+      if (!response.ok) {
+        throw new Error("两年历史行情请求失败");
+      }
+      const klines = (await response.json())?.data?.klines;
+      if (!Array.isArray(klines)) {
+        return null;
+      }
+      const lows = klines.map((kline) => Number(String(kline).split(",")[4])).filter((low) => low > 0);
+      return lows.length ? Math.min(...lows) : null;
+    }
+
+    async function fetchTwoYearLowWithRetry(code) {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          const twoYearLow = await fetchTwoYearLow(code);
+          if (hasValue(twoYearLow)) {
+            return twoYearLow;
+          }
+        } catch (error) {
+          // 请求失败后按退避间隔重试。
+        }
+        if (attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, (attempt + 1) * 800));
+        }
+      }
+      return null;
+    }
+
+    async function refreshTwoYearLowData() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(TWO_YEAR_LOW_REFRESH_DATE_KEY) === today) {
+        return;
+      }
+
+      let completed = 0;
+      for (const item of allPositions) {
+        if (item.twoYearLowDate === today && hasValue(item.twoYearLow)) {
+          completed += 1;
+          continue;
+        }
+        try {
+          const twoYearLow = await fetchTwoYearLowWithRetry(item.code);
+          if (!hasValue(twoYearLow)) continue;
+          item.twoYearLow = +twoYearLow.toFixed(2);
+          item.twoYearLowDate = today;
+          completed += 1;
+          savePositions();
+        } catch (error) {
+          // 保留已有值，下次加载时重试。
+        }
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      }
+
+      renderTable(currentKeyword);
+      if (completed === allPositions.length) {
+        localStorage.setItem(TWO_YEAR_LOW_REFRESH_DATE_KEY, today);
+      }
+    }
+
+    async function fetchReceivableEquityRatio(code) {
+      const query = new URLSearchParams({
+        reportName: "RPT_DMSK_FN_BALANCE",
+        columns: "SECURITY_CODE,REPORT_DATE,ACCOUNTS_RECE,TOTAL_EQUITY",
+        filter: `(SECURITY_CODE="${code}")`,
+        pageNumber: "1",
+        pageSize: "1",
+        sortTypes: "-1",
+        sortColumns: "REPORT_DATE",
+        source: "WEB",
+        client: "WEB"
+      });
+      const response = await fetch(`https://datacenter-web.eastmoney.com/api/data/v1/get?${query}`);
+      if (!response.ok) {
+        throw new Error("应收账款权益数据请求失败");
+      }
+      const record = (await response.json())?.result?.data?.[0];
+      const receivables = Number(record?.ACCOUNTS_RECE);
+      const parentEquity = Number(record?.TOTAL_EQUITY);
+      return hasValue(receivables) && hasValue(parentEquity) ? (receivables / parentEquity) * 100 : null;
+    }
+
+    async function refreshReceivableEquityRatioData() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(RECEIVABLE_EQUITY_REFRESH_DATE_KEY) === today) {
+        return;
+      }
+
+      let updated = 0;
+      for (const positions of splitArray(allPositions, 6)) {
+        const results = await Promise.all(positions.map(async (item) => {
+          try {
+            return { item, receivableEquityRatio: await fetchReceivableEquityRatio(item.code) };
+          } catch (error) {
+            return null;
+          }
+        }));
+        for (const result of results) {
+          if (!result || !Number.isFinite(result.receivableEquityRatio)) continue;
+          result.item.receivableEquityRatio = +result.receivableEquityRatio.toFixed(2);
+          updated += 1;
+        }
+      }
+
+      if (updated) {
+        savePositions();
+        renderTable(currentKeyword);
+      }
+      if (updated === allPositions.length) {
+        localStorage.setItem(RECEIVABLE_EQUITY_REFRESH_DATE_KEY, today);
+      }
+    }
+
+    async function fetchCashCycle(code) {
+      const query = new URLSearchParams({
+        reportName: "RPT_F10_FINANCE_MAINFINADATA",
+        columns: "SECURITY_CODE,REPORT_DATE,OPERATE_CYCLE,PAYABLE_TDAYS",
+        filter: `(SECURITY_CODE="${code}")`,
+        pageNumber: "1",
+        pageSize: "1",
+        sortTypes: "-1",
+        sortColumns: "REPORT_DATE",
+        source: "WEB",
+        client: "WEB"
+      });
+      const response = await fetch(`https://datacenter-web.eastmoney.com/api/data/v1/get?${query}`);
+      if (!response.ok) {
+        throw new Error("净现金周期请求失败");
+      }
+      const record = (await response.json())?.result?.data?.[0];
+      const operatingCycle = Number(record?.OPERATE_CYCLE);
+      const payableDays = Number(record?.PAYABLE_TDAYS);
+      return Number.isFinite(operatingCycle) && Number.isFinite(payableDays) ? operatingCycle - payableDays : null;
+    }
+
+    async function refreshCashCycleData() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(CASH_CYCLE_REFRESH_DATE_KEY) === today) {
+        return;
+      }
+
+      let updated = 0;
+      for (const positions of splitArray(allPositions, 6)) {
+        const results = await Promise.all(positions.map(async (item) => {
+          try {
+            return { item, cashCycle: await fetchCashCycle(item.code) };
+          } catch (error) {
+            return null;
+          }
+        }));
+        for (const result of results) {
+          if (!result || !Number.isFinite(result.cashCycle)) continue;
+          result.item.cashCycle = +result.cashCycle.toFixed(2);
+          updated += 1;
+        }
+      }
+
+      if (updated) {
+        savePositions();
+        renderTable(currentKeyword);
+      }
+      if (updated === allPositions.length) {
+        localStorage.setItem(CASH_CYCLE_REFRESH_DATE_KEY, today);
+      }
+    }
+
+    async function fetchTencentQuoteChunk(secIds) {
+      const symbols = secIds.map((secId) => {
+        const [market, code] = secId.split(".");
+        return `${market === "1" ? "sh" : "sz"}${code}`;
+      });
+      const response = await fetch(`https://qt.gtimg.cn/q=${encodeURIComponent(symbols.join(","))}`);
+      if (!response.ok) {
+        throw new Error("备用行情源请求失败");
+      }
+
+      return (await response.text())
+        .split(";")
+        .map((line) => {
+          const match = line.match(/^v_(?:sh|sz)(\d{6})="(.*)"$/);
+          if (!match) return null;
+          const fields = match[2].split("~");
+          return {
+            code: fields[2] || match[1],
+            name: String(fields[1] || "").trim(),
+            price: Number(fields[3]),
+            open: Number(fields[5]),
+            prevClose: Number(fields[4]),
+            pe: Number(fields[39]),
+            pb: Number(fields[46]),
+            roe: null
+          };
+        })
+        .filter(Boolean);
     }
 
     function trendCell(value) {
@@ -858,9 +1360,75 @@
       return `<span class="sub ${ratio >= 0 ? "up" : "down"}">${formatPct(ratio)}</span>`;
     }
 
+    function mindPriceCell(item) {
+      return `${editInput(item, "mindPrice")}${ratioCell(safePct(item.price, item.mindPrice))}`;
+    }
+
+    function buySignalCell(item) {
+      const shouldBuy = hasValue(item.mindPrice) && hasValue(item.price) && item.price < item.mindPrice;
+      return shouldBuy ? `<span class="buy-signal">买入</span>` : `<span class="sub">--</span>`;
+    }
+
+    function actualPriceCell(item) {
+      return `${editInput(item, "actualPrice")}${ratioCell(safePct(item.price, item.actualPrice))}`;
+    }
+
+    function dividendYield(item) {
+      if (!hasValue(item.actualPrice) || !Number.isFinite(item.dividendPer10) || item.dividendPer10 < 0) {
+        return null;
+      }
+      return (item.dividendPer10 * 0.9 / 10 / item.actualPrice) * 100;
+    }
+
+    function dividendYieldCell(item) {
+      const yieldRate = dividendYield(item);
+      return `<span class="price">${Number.isFinite(yieldRate) ? `${yieldRate.toFixed(2)}%` : "--"}</span>`;
+    }
+
+    function dividendPer10Cell(item) {
+      return `<span class="price">${Number.isFinite(item.dividendPer10) ? item.dividendPer10.toFixed(2) : "--"}</span>`;
+    }
+
+    function takeProfitPrice(item) {
+      return hasValue(item.actualPrice) ? item.actualPrice * 1.1 : null;
+    }
+
     function editInput(item, field) {
       const value = item[field];
       return `<input class="edit-price-input" data-id="${item.id}" data-field="${field}" type="number" min="0.01" step="0.01" value="${hasValue(value) ? value.toFixed(2) : ""}" />`;
+    }
+
+    function hasFocusedPrice(item) {
+      return hasValue(item.actualPrice) || hasValue(item.mindPrice);
+    }
+
+    function sortFocusedFirst(list) {
+      const riskOrder = { "低风险": 0, "中风险": 1, "高风险": 2 };
+      return list
+        .map((item, index) => ({ item, index }))
+        .sort((left, right) => Number(hasFocusedPrice(right.item)) - Number(hasFocusedPrice(left.item)) || (riskOrder[left.item.riskLevel] ?? 3) - (riskOrder[right.item.riskLevel] ?? 3) || left.index - right.index)
+        .map(({ item }) => item);
+    }
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>'"]/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "'": "&#39;",
+        "\"": "&quot;"
+      })[char]);
+    }
+
+    function riskSelect(item) {
+      const riskLevel = ["高风险", "中风险", "低风险"].includes(item.riskLevel) ? item.riskLevel : "";
+      const riskClass = { "高风险": "risk-high", "中风险": "risk-medium", "低风险": "risk-low" }[riskLevel] || "";
+      return `<select class="risk-select ${riskClass}" data-id="${item.id}" aria-label="${escapeHtml(item.name)}的风险等级">
+        <option value=""${riskLevel ? "" : " selected"}>未设置</option>
+        <option value="高风险"${riskLevel === "高风险" ? " selected" : ""}>高风险</option>
+        <option value="中风险"${riskLevel === "中风险" ? " selected" : ""}>中风险</option>
+        <option value="低风险"${riskLevel === "低风险" ? " selected" : ""}>低风险</option>
+      </select>`;
     }
 
     function rowTemplate(item) {
@@ -870,8 +1438,21 @@
       return `
         <tr>
           <td class="name"><div class="name-top"><span class="name-text">${item.name}</span><button class="del-btn" data-delete-id="${item.id}" type="button">删除</button></div></td>
+          <td>${riskSelect(item)}</td>
           <td><div class="code">${item.code}</div></td>
           <td><span class="price">${formatNumber(item.price)}</span></td>
+          <td><span class="price">${formatNumber(item.twoYearLow)}</span></td>
+          <td><span class="price">${formatMetric(item.pe)}</span></td>
+          <td><span class="price">${formatMetric(item.pb)}</span></td>
+          <td><span class="price">${formatMetric(item.roe)}</span></td>
+          <td><span class="price">${Number.isFinite(item.debtAssetRatio) ? `${item.debtAssetRatio.toFixed(2)}%` : "--"}</span></td>
+          <td><span class="price">${Number.isFinite(item.receivableEquityRatio) ? `${item.receivableEquityRatio.toFixed(2)}%` : "--"}</span></td>
+          <td><span class="price">${Number.isFinite(item.cashCycle) ? `${item.cashCycle.toFixed(2)}天` : "--"}</span></td>
+          <td>${actualPriceCell(item)}</td>
+          <td>${dividendPer10Cell(item)}</td>
+          <td>${dividendYieldCell(item)}</td>
+          <td>${mindPriceCell(item)}</td>
+          <td>${buySignalCell(item)}</td>
           <td>
             ${editInput(item, "entry")}
             ${ratioCell(entryPct)}
@@ -882,13 +1463,14 @@
           </td>
           <td>${trendCell(item.today)}</td>
           <td>${trendCell(item.yesterday)}</td>
-          <td><span class="tp tp1">${formatNumber(item.tp1)}</span></td>
-          <td><span class="tp tp2">${formatNumber(item.tp2)}</span></td>
+          <td><span class="tp tp1">${formatNumber(takeProfitPrice(item))}</span></td>
         </tr>
       `;
     }
 
     const positionBody = document.getElementById("positionBody");
+    const positionsTable = document.getElementById("positionsTable");
+    const tableWrap = positionsTable.parentElement;
     const countBadge = document.getElementById("countBadge");
     const searchInput = document.getElementById("searchInput");
     const toggleAddBtn = document.getElementById("toggleAddBtn");
@@ -902,16 +1484,89 @@
     let currentKeyword = "";
     let refreshTimer = null;
 
+    function setupColumnResizers() {
+      const headers = Array.from(positionsTable.tHead.rows[0].cells);
+      const defaultWidths = headers.map((header) => Math.round(header.getBoundingClientRect().width));
+      const minWidths = headers.map((header, index) => (index < 2 ? 120 : 64));
+      let columnWidths = defaultWidths;
+
+      try {
+        const savedWidths = JSON.parse(localStorage.getItem(COLUMN_WIDTHS_KEY));
+        if (Array.isArray(savedWidths) && savedWidths.length === headers.length && savedWidths.every((width) => Number.isFinite(width))) {
+          columnWidths = savedWidths;
+        }
+      } catch (error) {
+        localStorage.removeItem(COLUMN_WIDTHS_KEY);
+      }
+
+      function applyColumnWidths() {
+        const totalWidth = columnWidths.reduce((sum, width) => sum + width, 0);
+        const tableWidth = Math.max(tableWrap.clientWidth, totalWidth);
+        headers.forEach((header, index) => {
+          header.style.width = `${columnWidths[index]}px`;
+        });
+        positionsTable.style.width = `${tableWidth}px`;
+        positionsTable.style.minWidth = `${tableWidth}px`;
+      }
+
+      function saveColumnWidths() {
+        localStorage.setItem(COLUMN_WIDTHS_KEY, JSON.stringify(columnWidths));
+      }
+
+      headers.forEach((header, index) => {
+        const resizer = document.createElement("span");
+        resizer.className = "column-resizer";
+        resizer.title = `拖动调整“${header.textContent.trim()}”列宽，双击恢复默认宽度`;
+        resizer.setAttribute("role", "separator");
+        resizer.setAttribute("aria-orientation", "vertical");
+        resizer.setAttribute("aria-label", `${header.textContent.trim()}列宽调整`);
+        header.append(resizer);
+
+        resizer.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          const startX = event.clientX;
+          const startWidth = columnWidths[index];
+          resizer.classList.add("is-resizing");
+          resizer.setPointerCapture(event.pointerId);
+
+          const resizeColumn = (moveEvent) => {
+            columnWidths[index] = Math.max(minWidths[index], startWidth + moveEvent.clientX - startX);
+            applyColumnWidths();
+          };
+          const finishResize = () => {
+            resizer.classList.remove("is-resizing");
+            saveColumnWidths();
+            resizer.removeEventListener("pointermove", resizeColumn);
+            resizer.removeEventListener("pointerup", finishResize);
+            resizer.removeEventListener("pointercancel", finishResize);
+          };
+
+          resizer.addEventListener("pointermove", resizeColumn);
+          resizer.addEventListener("pointerup", finishResize);
+          resizer.addEventListener("pointercancel", finishResize);
+        });
+
+        resizer.addEventListener("dblclick", () => {
+          columnWidths[index] = defaultWidths[index];
+          applyColumnWidths();
+          saveColumnWidths();
+        });
+      });
+
+      applyColumnWidths();
+      window.addEventListener("resize", applyColumnWidths);
+    }
+
     function renderTable(keyword = "") {
       currentKeyword = keyword;
       const q = keyword.trim().toLowerCase();
-      const filtered = allPositions.filter((item) => {
+      const filtered = sortFocusedFirst(allPositions.filter((item) => {
         if (!q) return true;
-        return item.name.toLowerCase().includes(q) || item.code.includes(q);
-      });
+        return item.name.toLowerCase().includes(q) || item.code.includes(q) || String(item.note || "").toLowerCase().includes(q);
+      }));
 
       if (!filtered.length) {
-        positionBody.innerHTML = `<tr><td colspan="9" class="empty">未找到匹配的持仓</td></tr>`;
+        positionBody.innerHTML = `<tr><td colspan="21" class="empty">未找到匹配的持仓</td></tr>`;
       } else {
         positionBody.innerHTML = filtered.map(rowTemplate).join("");
       }
@@ -920,21 +1575,33 @@
     }
 
     function updatePositionField(id, field, rawValue) {
-      const value = Number(rawValue);
-      if (!Number.isFinite(value) || value <= 0) {
-        return false;
-      }
-
       const target = allPositions.find((item) => item.id === id);
       if (!target) {
         return false;
       }
 
-      target[field] = +value.toFixed(2);
-      if (field === "entry") {
-        target.tp1 = +(target[field] * 1.05).toFixed(2);
-        target.tp2 = +(target[field] * 1.12).toFixed(2);
+      if (String(rawValue).trim() === "") {
+        target[field] = null;
+        savePositions();
+        return true;
       }
+
+      const value = Number(rawValue);
+      if (!Number.isFinite(value) || (field === "dividendPer10" ? value < 0 : value <= 0)) {
+        return false;
+      }
+
+      target[field] = +value.toFixed(2);
+      savePositions();
+      return true;
+    }
+
+    function updatePositionRiskLevel(id, rawValue) {
+      const target = allPositions.find((item) => item.id === id);
+      if (!target) {
+        return false;
+      }
+      target.riskLevel = ["高风险", "中风险", "低风险"].includes(rawValue) ? rawValue : "";
       savePositions();
       return true;
     }
@@ -1005,6 +1672,9 @@
           if (Number.isFinite(q.prevClose) && q.prevClose > 0) {
             item.yesterday = +pct(item.price, q.prevClose).toFixed(2);
           }
+          item.pe = Number.isFinite(q.pe) ? +q.pe.toFixed(2) : null;
+          item.pb = Number.isFinite(q.pb) ? +q.pb.toFixed(2) : null;
+          item.roe = Number.isFinite(q.roe) ? +q.roe.toFixed(2) : null;
           hit += 1;
         }
 
@@ -1014,7 +1684,7 @@
         const hh = String(now.getHours()).padStart(2, "0");
         const mm = String(now.getMinutes()).padStart(2, "0");
         const ss = String(now.getSeconds()).padStart(2, "0");
-        setModeMessage(`行情状态：<strong class=\"ok\">实时更新中</strong> | 成功 ${hit}/${allPositions.length} | 最近刷新 ${hh}:${mm}:${ss}`);
+        setModeMessage(`行情状态：<strong class=\"ok\">实时更新中</strong>（${currentQuoteSource}） | 成功 ${hit}/${allPositions.length} | 最近刷新 ${hh}:${mm}:${ss}`);
       } catch (err) {
         setModeMessage("行情状态：<strong class=\"warn\">请求失败，已保留本地数据</strong> | 可检查网络后点“立即刷新”");
       }
@@ -1042,7 +1712,13 @@
     });
 
     positionBody.addEventListener("change", (e) => {
-      if (!(e.target instanceof HTMLInputElement)) {
+      if (!(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLSelectElement)) {
+        return;
+      }
+
+      if (e.target.classList.contains("risk-select")) {
+        updatePositionRiskLevel(e.target.dataset.id, e.target.value);
+        renderTable(currentKeyword);
         return;
       }
 
@@ -1052,7 +1728,7 @@
 
       const id = e.target.dataset.id;
       const field = e.target.dataset.field;
-      if (!id || (field !== "entry" && field !== "heavy")) {
+      if (!id || !["actualPrice", "mindPrice", "entry", "heavy"].includes(field)) {
         return;
       }
 
@@ -1086,7 +1762,12 @@
       const formData = new FormData(addForm);
       let name = String(formData.get("name") || "").trim();
       const code = String(formData.get("code") || "").trim();
+      const riskLevel = String(formData.get("riskLevel") || "").trim();
+      const actualPriceRaw = String(formData.get("actualPrice") || "").trim();
+      const mindPriceRaw = String(formData.get("mindPrice") || "").trim();
       const entryRaw = String(formData.get("entry") || "").trim();
+      const actualPrice = actualPriceRaw ? Number(actualPriceRaw) : null;
+      const mindPrice = mindPriceRaw ? Number(mindPriceRaw) : null;
       const heavyRaw = String(formData.get("heavy") || "").trim();
       const entry = entryRaw ? Number(entryRaw) : null;
       const heavy = heavyRaw ? Number(heavyRaw) : null;
@@ -1096,8 +1777,8 @@
         return;
       }
 
-      if ((entry !== null && (!Number.isFinite(entry) || entry <= 0)) || (heavy !== null && (!Number.isFinite(heavy) || heavy <= 0))) {
-        alert("入场、重仓如填写则必须大于 0");
+      if ((actualPrice !== null && (!Number.isFinite(actualPrice) || actualPrice <= 0)) || (mindPrice !== null && (!Number.isFinite(mindPrice) || mindPrice <= 0)) || (entry !== null && (!Number.isFinite(entry) || entry <= 0)) || (heavy !== null && (!Number.isFinite(heavy) || heavy <= 0))) {
+        alert("实际购买价、心理价位、入场、重仓如填写则必须大于 0");
         return;
       }
 
@@ -1125,13 +1806,16 @@
           id: `p${Date.now()}`,
           name,
           code,
+          riskLevel: ["高风险", "中风险", "低风险"].includes(riskLevel) ? riskLevel : "",
           price,
+          actualPrice: actualPrice === null ? null : +actualPrice.toFixed(2),
+          dividendPer10: null,
+          mindPrice: mindPrice === null ? null : +mindPrice.toFixed(2),
           entry: entry === null ? null : +entry.toFixed(2),
           heavy: heavy === null ? null : +heavy.toFixed(2),
           today,
           yesterday,
-          tp1: entry === null ? null : +(entry * 1.05).toFixed(2),
-          tp2: entry === null ? null : +(entry * 1.12).toFixed(2)
+          tp1: null
         });
 
         savePositions();
@@ -1146,7 +1830,13 @@
     });
 
     renderTable();
+    requestAnimationFrame(setupColumnResizers);
     startRealtime();
+    refreshDividendData();
+    refreshDebtAssetRatioData();
+    refreshTwoYearLowData();
+    refreshReceivableEquityRatioData();
+    refreshCashCycleData();
   </script>
 </body>
 </html>
