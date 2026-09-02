@@ -1322,7 +1322,7 @@
         const [market, code] = secId.split(".");
         return `${market === "1" ? "sh" : "sz"}${code}`;
       });
-      const response = await fetch(`https://qt.gtimg.cn/q=${encodeURIComponent(symbols.join(","))}`);
+      const response = await fetch(`https://qt.gtimg.cn/q=${symbols.join(",")}`);
       if (!response.ok) {
         throw new Error("备用行情源请求失败");
       }
